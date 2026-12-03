@@ -1,0 +1,192 @@
+{% extends "public_base.html" %}
+{% block title %}Parcel Tracking - ParcelMatch Demo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <div class="saas-card p-4 p-sm-5 text-center">
+                <span class="badge bg-light text-navy border px-3 py-1 mb-2 fw-semibold">
+                    Public Receiver Portal &middot; No Login Required
+                </span>
+                <h1 class="h3 fw-bold text-navy mb-2">Parcel Tracking</h1>
+                <p class="text-muted mb-4">
+                    Enter your ParcelMatch Tracking ID to view shipment details, recorded delivery timeline, and confirm receipt.
+                </p>
+
+                <form action="{{ url_for('receiver_track') }}" method="POST" class="needs-validation mx-auto" style="max-width: 580px;" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-white border-end-0 text-muted">
+                            <i class="bi bi-upc-scan"></i>
+                        </span>
+                        <input
+                            type="text"
+                            name="tracking_id"
+                            class="form-control border-start-0 font-mono"
+                            placeholder="Enter Tracking ID (e.g. PM202600001)"
+                            value="{{ tracking_id }}"
+                            required
+                            minlength="5"
+                        >
+                        <button type="submit" class="btn btn-navy px-4">Track</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if searched and not parcel %}
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="saas-card p-4 text-center">
+                    <i class="bi bi-search fs-2 text-muted d-block mb-2"></i>
+                    <h2 class="h5 fw-bold text-navy mb-1">No Parcel Found for "{{ tracking_id }}"</h2>
+                    <p class="text-muted small mb-0">
+                        Verify the Tracking ID with the Shopkeeper or ensure a Transport Operator has accepted the delivery request.
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% elif parcel %}
+        <div class="row justify-content-center g-4">
+            <!-- Parcel Summary Details -->
+            <div class="col-lg-7">
+                <div class="saas-card h-100">
+                    <div class="saas-card-header">
+                        <div>
+                            <div class="small text-muted">Tracking ID</div>
+                            <div class="h5 fw-bold font-mono text-navy mb-0">{{ parcel.tracking_id }}</div>
+                        </div>
+                        <span class="badge-status {{ status_badge_class(parcel.status) }}">
+                            {{ parcel.status }}
+                        </span>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Item Name</div>
+                                <div class="fw-semibold">{{ parcel.item_name }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Quantity</div>
+                                <div class="fw-semibold">{{ parcel.quantity }} unit(s)</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Pickup Location</div>
+                                <div class="fw-medium">{{ parcel.pickup_location }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Destination</div>
+                                <div class="fw-medium">{{ parcel.destination }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Transport Operator</div>
+                                <div class="fw-medium">{{ parcel.operator_name or 'Assigned Operator' }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Vehicle Type</div>
+                                <div class="fw-medium">{{ parcel.vehicle_type or 'Assigned Vehicle' }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Current Status</div>
+                                <div><span class="badge-status {{ status_badge_class(parcel.status) }}">{{ parcel.status }}</span></div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Expected Delivery Date</div>
+                                <div class="fw-semibold text-navy">{{ parcel.expected_delivery_date or parcel.preferred_date }}</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Delivery Confirmation Section -->
+                        {% if parcel.receiver_confirmed %}
+                            <div class="alert alert-success border-0 mb-0">
+                                <div class="d-flex align-items-start gap-2">
+                                    <i class="bi bi-check-circle-fill fs-5 mt-1"></i>
+                                    <div>
+                                        <div class="fw-semibold">Delivery Receipt Confirmed</div>
+                                        <div class="small">
+                                            Confirmed on {{ parcel.confirmed_at }}
+                                            {% if parcel.confirmation_note %}
+                                                &middot; Note: "{{ parcel.confirmation_note }}"
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif can_confirm %}
+                            <div class="border rounded-3 p-3 bg-light">
+                                <h3 class="h6 fw-bold text-navy mb-1">
+                                    <i class="bi bi-box2-heart me-1"></i> Confirm Successful Delivery
+                                </h3>
+                                <p class="small text-muted mb-3">
+                                    Have you received this parcel? Confirm receipt below to complete delivery verification.
+                                </p>
+                                <form action="{{ url_for('receiver_confirm_delivery', tracking_id=parcel.tracking_id) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="mb-3">
+                                        <label for="confirmation_note" class="form-label small">Optional Delivery Note</label>
+                                        <input
+                                            type="text"
+                                            id="confirmation_note"
+                                            name="confirmation_note"
+                                            class="form-control form-control-sm"
+                                            placeholder="e.g. Received in good condition"
+                                            maxlength="250"
+                                        >
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-sm px-3">
+                                        <i class="bi bi-check2-circle me-1"></i> Confirm Parcel Received
+                                    </button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-light border mb-0 small text-muted">
+                                <i class="bi bi-clock-history me-1"></i>
+                                Delivery confirmation will become available here once the parcel reaches
+                                <strong>Dispatched</strong> or <strong>Delivered</strong> status.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recorded Delivery Timeline -->
+            <div class="col-lg-5">
+                <div class="saas-card h-100">
+                    <div class="saas-card-header">
+                        <h2 class="saas-card-title">Delivery Timeline</h2>
+                        <span class="small text-muted">Recorded Events</span>
+                    </div>
+                    <div class="p-4">
+                        {% if timeline %}
+                            <ul class="delivery-timeline">
+                                {% for step in timeline %}
+                                    <li class="timeline-item {% if step.status == 'Delivered' %}timeline-done{% elif step.status == 'Rejected' %}timeline-rejected{% endif %}">
+                                        <span class="timeline-marker"></span>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="fw-semibold text-navy small">{{ step.status }}</span>
+                                            <span class="text-muted" style="font-size: 0.75rem;">{{ step.created_at }}</span>
+                                        </div>
+                                        {% if step.remarks %}
+                                            <p class="small text-muted mb-0">{{ step.remarks }}</p>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <div class="empty-state py-4">
+                                <i class="bi bi-hourglass"></i>
+                                <p class="small mb-0">No status history recorded yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

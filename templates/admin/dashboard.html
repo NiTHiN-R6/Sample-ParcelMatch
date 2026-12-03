@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - ParcelMatch Demo{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block page_subtitle %}Platform-wide monitoring, account governance, and system reports{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h5 fw-bold text-navy mb-0">System Overview</h2>
+        <p class="small text-muted mb-0">Transport Operators handle individual request acceptance and rejection; Admin monitors platform operations.</p>
+    </div>
+    <a href="{{ url_for('admin_reports') }}" class="btn btn-navy btn-sm px-3">
+        <i class="bi bi-bar-chart-line me-1"></i> View Reports
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Shopkeepers</div>
+                <div class="stat-value">{{ stats.total_shopkeepers }}</div>
+                <div class="stat-meta">Registered business accounts</div>
+            </div>
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-shop"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Transport Operators</div>
+                <div class="stat-value">{{ stats.total_operators }}</div>
+                <div class="stat-meta">Registered fleet operators</div>
+            </div>
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-building"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Tracked Deliveries</div>
+                <div class="stat-value">{{ stats.tracked_deliveries }}</div>
+                <div class="stat-meta">{{ stats.confirmed_deliveries }} receiver-confirmed</div>
+            </div>
+            <div class="stat-icon stat-icon-indigo"><i class="bi bi-upc-scan"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-value">{{ stats.total_requests }}</div>
+                <div class="stat-meta">All parcel requests in SQLite</div>
+            </div>
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-box-seam"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Pending Requests</div>
+                <div class="stat-value">{{ stats.pending_requests }}</div>
+                <div class="stat-meta">Awaiting operator response</div>
+            </div>
+            <div class="stat-icon stat-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Completed Requests</div>
+                <div class="stat-value">{{ stats.completed_requests }}</div>
+                <div class="stat-meta">Marked as delivered</div>
+            </div>
+            <div class="stat-icon stat-icon-emerald"><i class="bi bi-check2-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h3 class="saas-card-title">Recent Platform Requests</h3>
+        <a href="{{ url_for('admin_requests') }}" class="btn btn-outline-navy btn-sm">Monitor All Requests</a>
+    </div>
+
+    {% if recent_requests %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Shopkeeper</th>
+                        <th>Item</th>
+                        <th>Route</th>
+                        <th>Operator</th>
+                        <th>Tracking ID</th>
+                        <th>Status</th>
+                        <th class="text-end">Inspect</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent_requests %}
+                        <tr>
+                            <td class="fw-semibold text-navy">#{{ r.id }}</td>
+                            <td class="fw-medium">{{ r.shop_name }}</td>
+                            <td>{{ r.item_name }} <span class="text-muted small">(x{{ r.quantity }})</span></td>
+                            <td class="small">{{ r.pickup_location }} &rarr; {{ r.destination }}</td>
+                            <td class="small">{{ r.operator_name or '-' }}</td>
+                            <td>
+                                {% if r.tracking_id %}
+                                    <span class="tracking-pill">{{ r.tracking_id }}</span>
+                                {% else %}
+                                    <span class="small text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-status {{ status_badge_class(r.status) }}">{{ r.status }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin_request_details', req_id=r.id) }}" class="btn btn-light btn-sm border">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h4 class="h6 fw-semibold text-dark">No Requests Recorded Yet</h4>
+            <p class="small mb-0">Requests created by shopkeepers will appear here for platform monitoring.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

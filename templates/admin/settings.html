@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Admin Settings - ParcelMatch Demo{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block page_subtitle %}Administrator account settings and SQLite database overview{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="saas-card mb-4">
+            <div class="saas-card-header">
+                <h2 class="saas-card-title">Administrator Profile</h2>
+                <span class="small text-muted">{{ user.email }}</span>
+            </div>
+            <div class="p-4">
+                <form action="{{ url_for('admin_settings') }}" method="POST" class="needs-validation" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="profile">
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Full Name *</label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.full_name }}" required minlength="2">
+                    </div>
+                    <div class="mb-4">
+                        <label for="phone" class="form-label">Phone Number *</label>
+                        <input type="text" id="phone" name="phone" class="form-control" value="{{ user.phone or '' }}" required minlength="10">
+                    </div>
+                    <button type="submit" class="btn btn-navy">Save Profile</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h2 class="saas-card-title">Change Password</h2>
+            </div>
+            <div class="p-4">
+                <form action="{{ url_for('admin_settings') }}" method="POST" class="needs-validation" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="password">
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Current Password *</label>
+                        <input type="password" id="current_password" name="current_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New Password *</label>
+                        <input type="password" id="new_password" name="new_password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label">Confirm Password *</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-outline-navy">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h2 class="saas-card-title">SQLite Database Status</h2>
+                <span class="badge-status badge-status-delivered">Connected</span>
+            </div>
+            <div class="p-4">
+                <div class="mb-3">
+                    <div class="small text-muted mb-1">Database File Path</div>
+                    <div class="p-2 bg-light border rounded font-mono small text-break">{{ db_path }}</div>
+                </div>
+                <h3 class="h6 fw-bold text-navy mt-4 mb-3">Table Record Counts</h3>
+                <div class="table-responsive">
+                    <table class="table table-saas align-middle">
+                        <thead>
+                            <tr>
+                                <th>Table Name</th>
+                                <th class="text-end">Row Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for table_name, row_count in table_counts.items() %}
+                                <tr>
+                                    <td class="font-mono small fw-semibold">{{ table_name }}</td>
+                                    <td class="text-end fw-bold text-navy">{{ row_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

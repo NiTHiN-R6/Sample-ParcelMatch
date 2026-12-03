@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Accepted Requests - ParcelMatch Demo{% endblock %}
+{% block page_title %}Accepted Requests{% endblock %}
+{% block page_subtitle %}Manage active shipments and update delivery progress statuses{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('operator_accepted_requests') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search tracking ID, item, shop, or destination">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Active Statuses</option>
+                    <option value="Accepted" {% if status_filter == 'Accepted' %}selected{% endif %}>Accepted</option>
+                    <option value="Processing" {% if status_filter == 'Processing' %}selected{% endif %}>Processing</option>
+                    <option value="Dispatched" {% if status_filter == 'Dispatched' %}selected{% endif %}>Dispatched</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('operator_accepted_requests') }}" class="btn btn-light btn-sm border">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">Active Assigned Shipments ({{ accepted_list|length }})</h2>
+    </div>
+
+    {% if accepted_list %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Shopkeeper &amp; Item</th>
+                        <th>Destination</th>
+                        <th>Assigned Vehicle</th>
+                        <th>Current Status</th>
+                        <th>Update Status</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in accepted_list %}
+                        <tr>
+                            <td><span class="tracking-pill">{{ r.tracking_id }}</span></td>
+                            <td>
+                                <div class="fw-medium">{{ r.item_name }} <span class="text-muted small">(x{{ r.quantity }})</span></div>
+                                <div class="small text-muted">{{ r.shop_name }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-medium">{{ r.destination }}</div>
+                                <div class="small text-muted">Due: {{ r.expected_delivery_date or r.preferred_date }}</div>
+                            </td>
+                            <td>
+                                {% if r.registration_number %}
+                                    <div class="font-mono small fw-semibold">{{ r.registration_number }}</div>
+                                    <div class="small text-muted">{{ r.vehicle_type }}</div>
+                                {% else %}
+                                    <span class="small text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-status {{ status_badge_class(r.status) }}">{{ r.status }}</span></td>
+                            <td style="min-width: 240px;">
+                                <form action="{{ url_for('operator_update_status', req_id=r.id) }}" method="POST" class="d-flex gap-1">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="status" class="form-select form-select-sm" required>
+                                        {% for st in update_statuses %}
+                                            <option value="{{ st }}" {% if r.status == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-navy btn-sm">Update</button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('operator_request_details', req_id=r.id) }}" class="btn btn-light btn-sm border">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-clipboard-check"></i>
+            <h3 class="h6 fw-semibold text-dark">No Active Accepted Requests</h3>
+            <p class="small mb-3">Accept a pending request from Incoming Requests to start tracking and dispatch.</p>
+            <a href="{{ url_for('operator_incoming_requests') }}" class="btn btn-navy btn-sm">Go to Incoming Requests</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

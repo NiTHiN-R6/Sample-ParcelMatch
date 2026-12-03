@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Admin Request #{{ req.id }} - ParcelMatch Demo{% endblock %}
+{% block page_title %}Monitor Request #{{ req.id }}{% endblock %}
+{% block page_subtitle %}System audit view of parcel request, assignment, and status history{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('admin_requests') }}" class="btn btn-light btn-sm border">
+        <i class="bi bi-arrow-left me-1"></i> Back to Request Management
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <div>
+                    <h2 class="saas-card-title">{{ req.item_name }}</h2>
+                    <span class="small text-muted">Created {{ req.created_at }}</span>
+                </div>
+                <span class="badge-status {{ status_badge_class(req.status) }}">{{ req.status }}</span>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Tracking ID</div>
+                        <div class="font-mono fw-bold text-navy">{{ req.tracking_id or 'Not generated' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Quantity</div>
+                        <div class="fw-semibold">{{ req.quantity }} unit(s)</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Shopkeeper</div>
+                        <div class="fw-medium">{{ req.shop_name }} ({{ req.shopkeeper_name }})</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Transport Operator</div>
+                        <div class="fw-medium">{{ req.operator_name or 'Unassigned' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Pickup Location</div>
+                        <div class="fw-medium">{{ req.pickup_location }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Destination</div>
+                        <div class="fw-medium">{{ req.destination }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Vehicle</div>
+                        <div class="fw-medium">
+                            {% if req.registration_number %}
+                                {{ req.vehicle_type }} ({{ req.registration_number }})
+                            {% else %}
+                                Not assigned
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Receiver Confirmation</div>
+                        <div class="fw-medium">
+                            {% if req.receiver_confirmed %}
+                                <span class="text-success">Confirmed ({{ req.confirmed_at }})</span>
+                            {% else %}
+                                <span class="text-muted">Not confirmed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h2 class="saas-card-title">Status History Log</h2>
+            </div>
+            <div class="p-4">
+                {% if timeline %}
+                    <ul class="delivery-timeline">
+                        {% for step in timeline %}
+                            <li class="timeline-item {% if step.status == 'Delivered' %}timeline-done{% elif step.status in ('Rejected', 'Cancelled') %}timeline-rejected{% endif %}">
+                                <span class="timeline-marker"></span>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold text-navy small">{{ step.status }}</span>
+                                    <span class="text-muted" style="font-size: 0.75rem;">{{ step.created_at }}</span>
+                                </div>
+                                {% if step.remarks %}
+                                    <p class="small text-muted mb-1">{{ step.remarks }}</p>
+                                {% endif %}
+                                {% if step.actor_name %}
+                                    <div class="text-muted" style="font-size: 0.72rem;">By: {{ step.actor_name }} ({{ step.actor_role }})</div>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small text-muted mb-0">No status history entries found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Request Management - ParcelMatch Demo{% endblock %}
+{% block page_title %}Request Management{% endblock %}
+{% block page_subtitle %}Monitor all parcel requests and status transitions across the system{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('admin_requests') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search tracking ID, item, shopkeeper, operator, or route">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in all_statuses %}
+                        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('admin_requests') }}" class="btn btn-light btn-sm border">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">All Parcel Requests ({{ requests_list|length }})</h2>
+        <span class="small text-muted">Read-only monitoring (Operators handle accept/reject)</span>
+    </div>
+
+    {% if requests_list %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Shopkeeper</th>
+                        <th>Item</th>
+                        <th>Route</th>
+                        <th>Operator</th>
+                        <th>Tracking ID</th>
+                        <th>Status</th>
+                        <th>Confirmed</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in requests_list %}
+                        <tr>
+                            <td class="fw-semibold text-navy">#{{ r.id }}</td>
+                            <td class="fw-medium">{{ r.shop_name }}</td>
+                            <td>
+                                <div class="fw-medium">{{ r.item_name }}</div>
+                                <div class="small text-muted">Qty: {{ r.quantity }}</div>
+                            </td>
+                            <td class="small">{{ r.pickup_location }} &rarr; {{ r.destination }}</td>
+                            <td class="small">{{ r.operator_name or '-' }}</td>
+                            <td>
+                                {% if r.tracking_id %}
+                                    <span class="tracking-pill">{{ r.tracking_id }}</span>
+                                {% else %}
+                                    <span class="small text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-status {{ status_badge_class(r.status) }}">{{ r.status }}</span></td>
+                            <td class="small">
+                                {% if r.receiver_confirmed %}
+                                    <span class="text-success fw-medium">Yes</span>
+                                {% else %}
+                                    <span class="text-muted">No</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin_request_details', req_id=r.id) }}" class="btn btn-light btn-sm border">Inspect</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-list-check"></i>
+            <h3 class="h6 fw-semibold text-dark">No Requests Found</h3>
+            <p class="small mb-0">No parcel requests match your current search or filter criteria.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

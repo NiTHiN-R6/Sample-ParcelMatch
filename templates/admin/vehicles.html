@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Vehicle Management - ParcelMatch Demo{% endblock %}
+{% block page_title %}Vehicle Management{% endblock %}
+{% block page_subtitle %}Inspect all vehicles registered by transport operators{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('admin_vehicles') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search registration, model, or company">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="vehicle_type" class="form-select">
+                    <option value="">All Vehicle Types</option>
+                    {% for vt in vehicle_types %}
+                        <option value="{{ vt }}" {% if type_filter == vt %}selected{% endif %}>{{ vt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                    <option value="Inactive" {% if status_filter == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    <option value="Maintenance" {% if status_filter == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('admin_vehicles') }}" class="btn btn-light btn-sm border">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">Platform Fleet Registry ({{ vehicles|length }})</h2>
+    </div>
+
+    {% if vehicles %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>Registration No.</th>
+                        <th>Transport Company</th>
+                        <th>Vehicle Type &amp; Model</th>
+                        <th>Max Capacity</th>
+                        <th>Available Capacity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vehicles %}
+                        <tr>
+                            <td class="font-mono fw-semibold text-navy">{{ v.registration_number }}</td>
+                            <td>
+                                <div class="fw-medium">{{ v.company_name }}</div>
+                                <div class="small text-muted">{{ v.operator_owner }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-medium">{{ v.vehicle_type }}</div>
+                                <div class="small text-muted">{{ v.vehicle_model }}</div>
+                            </td>
+                            <td>{{ "%.1f"|format(v.max_capacity) }} kg</td>
+                            <td>{{ "%.1f"|format(v.available_capacity) }} kg</td>
+                            <td>
+                                {% if v.status == 'Active' %}
+                                    <span class="badge-status badge-status-delivered">Active</span>
+                                {% elif v.status == 'Maintenance' %}
+                                    <span class="badge-status badge-status-pending">Maintenance</span>
+                                {% else %}
+                                    <span class="badge-status badge-status-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-truck-flatbed"></i>
+            <h3 class="h6 fw-semibold text-dark">No Vehicles Registered</h3>
+            <p class="small mb-0">Vehicles added by Transport Operators will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

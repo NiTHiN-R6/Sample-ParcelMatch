@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Request History - ParcelMatch Demo{% endblock %}
+{% block page_title %}Request History{% endblock %}
+{% block page_subtitle %}Completed, rejected, and cancelled shipment archive{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('shopkeeper_request_history') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search archived items, destination, or tracking ID">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Final Statuses</option>
+                    <option value="Delivered" {% if status_filter == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('shopkeeper_request_history') }}" class="btn btn-light btn-sm border">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">Archived Requests ({{ history_list|length }})</h2>
+    </div>
+
+    {% if history_list %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item</th>
+                        <th>Route</th>
+                        <th>Operator</th>
+                        <th>Tracking ID</th>
+                        <th>Status</th>
+                        <th>Receiver Confirmation</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in history_list %}
+                        <tr>
+                            <td class="fw-semibold text-navy">#{{ r.id }}</td>
+                            <td>
+                                <div class="fw-medium">{{ r.item_name }}</div>
+                                <div class="small text-muted">Qty: {{ r.quantity }}</div>
+                            </td>
+                            <td class="small">{{ r.pickup_location }} &rarr; {{ r.destination }}</td>
+                            <td class="small">{{ r.operator_name or '-' }}</td>
+                            <td>
+                                {% if r.tracking_id %}
+                                    <span class="tracking-pill">{{ r.tracking_id }}</span>
+                                {% else %}
+                                    <span class="small text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-status {{ status_badge_class(r.status) }}">{{ r.status }}</span></td>
+                            <td class="small">
+                                {% if r.receiver_confirmed %}
+                                    <span class="text-success fw-medium"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>
+                                {% else %}
+                                    <span class="text-muted">Not confirmed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('shopkeeper_request_details', req_id=r.id) }}" class="btn btn-light btn-sm border">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-archive"></i>
+            <h3 class="h6 fw-semibold text-dark">No Archived Requests Yet</h3>
+            <p class="small mb-0">Delivered, rejected, or cancelled requests will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

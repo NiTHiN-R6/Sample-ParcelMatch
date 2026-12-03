@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ req.id }} Details - ParcelMatch Demo{% endblock %}
+{% block page_title %}Request #{{ req.id }}{% endblock %}
+{% block page_subtitle %}Detailed parcel shipment summary and status timeline{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <a href="{{ url_for('shopkeeper_my_requests') }}" class="btn btn-light btn-sm border">
+        <i class="bi bi-arrow-left me-1"></i> Back to My Requests
+    </a>
+    <div class="d-flex gap-2">
+        {% if req.status == 'Pending' %}
+            <a href="{{ url_for('shopkeeper_edit_request', req_id=req.id) }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i> Edit Request
+            </a>
+            <form action="{{ url_for('shopkeeper_cancel_request', req_id=req.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Cancel this parcel request?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-x-circle me-1"></i> Cancel Request
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <div>
+                    <h2 class="saas-card-title">{{ req.item_name }}</h2>
+                    <span class="small text-muted">Created on {{ req.created_at }}</span>
+                </div>
+                <span class="badge-status {{ status_badge_class(req.status) }}">{{ req.status }}</span>
+            </div>
+            <div class="p-4">
+                {% if req.tracking_id %}
+                    <div class="border rounded-3 p-3 bg-light mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="small text-muted">Generated Tracking ID</div>
+                            <div class="h5 font-mono fw-bold text-navy mb-0">{{ req.tracking_id }}</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-navy btn-sm" data-copy-tracking="{{ req.tracking_id }}">
+                                <i class="bi bi-clipboard me-1"></i> Copy Tracking ID
+                            </button>
+                            <a href="{{ url_for('receiver_track', tracking_id=req.tracking_id) }}" class="btn btn-outline-navy btn-sm" target="_blank">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Public View
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Quantity</div>
+                        <div class="fw-semibold">{{ req.quantity }} unit(s)</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Preferred Date</div>
+                        <div class="fw-semibold">{{ req.preferred_date }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Pickup Location</div>
+                        <div class="fw-medium">{{ req.pickup_location }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Destination</div>
+                        <div class="fw-medium">{{ req.destination }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Receiver Name</div>
+                        <div class="fw-medium">{{ req.receiver_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Receiver Mobile</div>
+                        <div class="fw-medium">{{ req.receiver_mobile }}</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="small text-muted">Item Description</div>
+                        <div>{{ req.item_description or 'No additional description provided.' }}</div>
+                    </div>
+                </div>
+
+                {% if req.operator_name %}
+                    <hr class="my-4">
+                    <h3 class="h6 fw-bold text-navy mb-3">Assigned Transport Details</h3>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="small text-muted">Transport Operator</div>
+                            <div class="fw-semibold">{{ req.operator_name }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="small text-muted">Expected Delivery Date</div>
+                            <div class="fw-semibold">{{ req.expected_delivery_date or req.preferred_date }}</div>
+                        </div>
+                        {% if req.vehicle_type %}
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Vehicle Type &amp; Model</div>
+                                <div class="fw-medium">{{ req.vehicle_type }} ({{ req.vehicle_model }})</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Registration Number</div>
+                                <div class="font-mono fw-semibold">{{ req.registration_number }}</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if req.rejection_reason %}
+                    <div class="alert alert-danger border-0 mt-4 mb-0">
+                        <strong>Rejection Reason:</strong> {{ req.rejection_reason }}
+                    </div>
+                {% endif %}
+
+                {% if req.receiver_confirmed %}
+                    <div class="alert alert-success border-0 mt-4 mb-0">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        <strong>Receiver Confirmed Delivery</strong> on {{ req.confirmed_at }}
+                        {% if req.confirmation_note %}({{ req.confirmation_note }}){% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h2 class="saas-card-title">Status Timeline</h2>
+            </div>
+            <div class="p-4">
+                {% if timeline %}
+                    <ul class="delivery-timeline">
+                        {% for step in timeline %}
+                            <li class="timeline-item {% if step.status == 'Delivered' %}timeline-done{% elif step.status in ('Rejected', 'Cancelled') %}timeline-rejected{% endif %}">
+                                <span class="timeline-marker"></span>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold text-navy small">{{ step.status }}</span>
+                                    <span class="text-muted" style="font-size: 0.75rem;">{{ step.created_at }}</span>
+                                </div>
+                                {% if step.remarks %}
+                                    <p class="small text-muted mb-0">{{ step.remarks }}</p>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small text-muted mb-0">No status updates recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

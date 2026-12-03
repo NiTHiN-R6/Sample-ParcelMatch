@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Edit Request #{{ req.id }} - ParcelMatch Demo{% endblock %}
+{% block page_title %}Edit Request #{{ req.id }}{% endblock %}
+{% block page_subtitle %}Modify parcel request details while status is Pending{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h2 class="saas-card-title">Update Request Details</h2>
+                <a href="{{ url_for('shopkeeper_request_details', req_id=req.id) }}" class="btn btn-light btn-sm border">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Details
+                </a>
+            </div>
+            <div class="p-4">
+                <form action="{{ url_for('shopkeeper_edit_request', req_id=req.id) }}" method="POST" class="needs-validation" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="item_name" class="form-label">Item Name *</label>
+                            <input type="text" id="item_name" name="item_name" class="form-control" value="{{ form_data.get('item_name', '') }}" required minlength="2" maxlength="120">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" id="quantity" name="quantity" class="form-control" value="{{ form_data.get('quantity', '') }}" min="1" step="1" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="item_description" class="form-label">Item Description</label>
+                            <textarea id="item_description" name="item_description" class="form-control" rows="3" maxlength="500">{{ form_data.get('item_description', '') }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="pickup_location" class="form-label">Pickup Location *</label>
+                            <input type="text" id="pickup_location" name="pickup_location" class="form-control" value="{{ form_data.get('pickup_location', '') }}" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="destination" class="form-label">Destination *</label>
+                            <input type="text" id="destination" name="destination" class="form-control" value="{{ form_data.get('destination', '') }}" required minlength="2">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="preferred_date" class="form-label">Preferred Date *</label>
+                            <input type="date" id="preferred_date" name="preferred_date" class="form-control" value="{{ form_data.get('preferred_date', '') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="receiver_name" class="form-label">Receiver Name *</label>
+                            <input type="text" id="receiver_name" name="receiver_name" class="form-control" value="{{ form_data.get('receiver_name', '') }}" required minlength="2">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="receiver_mobile" class="form-label">Receiver Mobile Number *</label>
+                            <input type="text" id="receiver_mobile" name="receiver_mobile" class="form-control" value="{{ form_data.get('receiver_mobile', '') }}" required minlength="10">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{{ url_for('shopkeeper_request_details', req_id=req.id) }}" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-navy px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

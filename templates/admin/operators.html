@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Transport Operator Management - ParcelMatch Demo{% endblock %}
+{% block page_title %}Transport Operator Management{% endblock %}
+{% block page_subtitle %}View registered transport operators and manage account access{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('admin_operators') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search company, owner, email, or service area">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Account States</option>
+                    <option value="active" {% if account_status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if account_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('admin_operators') }}" class="btn btn-light btn-sm border">Reset</a>
+                <button type="button" class="btn btn-outline-navy btn-sm" data-bs-toggle="modal" data-bs-target="#addOperatorModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">Registered Transport Operators ({{ operators|length }})</h2>
+    </div>
+
+    {% if operators %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Operator &amp; Contact</th>
+                        <th>Service Area</th>
+                        <th>Vehicles</th>
+                        <th>Assigned Req.</th>
+                        <th>Account Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in operators %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-navy">{{ o.company_name }}</div>
+                                <div class="small font-mono text-muted">{{ o.license_number or 'N/A' }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-medium">{{ o.full_name }}</div>
+                                <div class="small text-muted">{{ o.email }} &middot; {{ o.phone or '-' }}</div>
+                            </td>
+                            <td class="small">{{ o.service_area }}</td>
+                            <td class="fw-semibold">{{ o.vehicle_count }}</td>
+                            <td class="fw-semibold">{{ o.request_count }}</td>
+                            <td>
+                                {% if o.is_active %}
+                                    <span class="badge-status badge-status-delivered">Active</span>
+                                {% else %}
+                                    <span class="badge-status badge-status-rejected">Deactivated</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form action="{{ url_for('admin_toggle_user_status', user_id=o.user_id) }}" method="POST" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if o.is_active %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Activate</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-building"></i>
+            <h3 class="h6 fw-semibold text-dark">No Transport Operators Found</h3>
+            <p class="small mb-0">Try adjusting your filters or create a new transport operator account.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Add Operator Modal -->
+<div class="modal fade" id="addOperatorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="{{ url_for('admin_add_operator') }}" method="POST" class="needs-validation" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-navy">Add Transport Operator</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Operator Full Name *</label>
+                            <input type="text" name="full_name" class="form-control" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="text" name="phone" class="form-control" required minlength="10">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Initial Password *</label>
+                            <input type="password" name="password" class="form-control" required minlength="6">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company Name *</label>
+                            <input type="text" name="company_name" class="form-control" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">License Number</label>
+                            <input type="text" name="license_number" class="form-control font-mono">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Service Area *</label>
+                            <input type="text" name="service_area" class="form-control" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Office Address *</label>
+                            <input type="text" name="address" class="form-control" required minlength="4">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy">Create Operator</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

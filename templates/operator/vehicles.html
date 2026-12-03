@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Vehicle Management - ParcelMatch Demo{% endblock %}
+{% block page_title %}Vehicle Management{% endblock %}
+{% block page_subtitle %}Manage registered transport vehicles and available capacities{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('operator_vehicles') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search model or registration number">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="vehicle_type" class="form-select">
+                    <option value="">All Vehicle Types</option>
+                    {% for vt in vehicle_types %}
+                        <option value="{{ vt }}" {% if type_filter == vt %}selected{% endif %}>{{ vt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                    <option value="Inactive" {% if status_filter == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    <option value="Maintenance" {% if status_filter == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('operator_vehicles') }}" class="btn btn-light btn-sm border">Reset</a>
+                <a href="{{ url_for('operator_add_vehicle') }}" class="btn btn-outline-navy btn-sm">
+                    <i class="bi bi-plus-lg"></i> Add
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">Registered Vehicles ({{ vehicles_list|length }})</h2>
+        <a href="{{ url_for('operator_add_vehicle') }}" class="btn btn-navy btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Register Vehicle
+        </a>
+    </div>
+
+    {% if vehicles_list %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>Registration No.</th>
+                        <th>Vehicle Type</th>
+                        <th>Model</th>
+                        <th>Max Capacity (kg)</th>
+                        <th>Available Capacity (kg)</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vehicles_list %}
+                        <tr>
+                            <td class="font-mono fw-semibold text-navy">{{ v.registration_number }}</td>
+                            <td>{{ v.vehicle_type }}</td>
+                            <td>{{ v.vehicle_model }}</td>
+                            <td>{{ "%.1f"|format(v.max_capacity) }} kg</td>
+                            <td>{{ "%.1f"|format(v.available_capacity) }} kg</td>
+                            <td>
+                                {% if v.status == 'Active' %}
+                                    <span class="badge-status badge-status-delivered">Active</span>
+                                {% elif v.status == 'Maintenance' %}
+                                    <span class="badge-status badge-status-pending">Maintenance</span>
+                                {% else %}
+                                    <span class="badge-status badge-status-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('operator_edit_vehicle', vehicle_id=v.id) }}" class="btn btn-outline-navy btn-sm">
+                                        Edit
+                                    </a>
+                                    <form action="{{ url_for('operator_delete_vehicle', vehicle_id=v.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete vehicle {{ v.registration_number }}?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-truck"></i>
+            <h3 class="h6 fw-semibold text-dark">No Vehicles Registered</h3>
+            <p class="small mb-3">Register at least one active vehicle before accepting incoming parcel requests.</p>
+            <a href="{{ url_for('operator_add_vehicle') }}" class="btn btn-navy btn-sm">Add Your First Vehicle</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

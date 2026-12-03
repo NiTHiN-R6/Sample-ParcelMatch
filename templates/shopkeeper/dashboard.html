@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Shopkeeper Dashboard - ParcelMatch Demo{% endblock %}
+{% block page_title %}Shopkeeper Dashboard{% endblock %}
+{% block page_subtitle %}{{ shopkeeper.shop_name }} &middot; {{ shopkeeper.city }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h5 fw-bold text-navy mb-0">Overview</h2>
+        <p class="small text-muted mb-0">Monitor your parcel delivery requests and copy generated tracking IDs.</p>
+    </div>
+    <a href="{{ url_for('shopkeeper_create_request') }}" class="btn btn-navy btn-sm px-3">
+        <i class="bi bi-plus-lg me-1"></i> Create New Request
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-value">{{ stats.total_requests or 0 }}</div>
+                <div class="stat-meta">All submitted shipments</div>
+            </div>
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-box-seam"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Pending Requests</div>
+                <div class="stat-value">{{ stats.pending_requests or 0 }}</div>
+                <div class="stat-meta">Awaiting operator response</div>
+            </div>
+            <div class="stat-icon stat-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Accepted Requests</div>
+                <div class="stat-value">{{ stats.accepted_requests or 0 }}</div>
+                <div class="stat-meta">Accepted, processing or dispatched</div>
+            </div>
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-truck"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Completed Requests</div>
+                <div class="stat-value">{{ stats.completed_requests or 0 }}</div>
+                <div class="stat-meta">Successfully delivered</div>
+            </div>
+            <div class="stat-icon stat-icon-emerald"><i class="bi bi-check2-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h3 class="saas-card-title">Recent Requests</h3>
+        <a href="{{ url_for('shopkeeper_my_requests') }}" class="btn btn-outline-navy btn-sm">View All Requests</a>
+    </div>
+
+    {% if recent_requests %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item &amp; Qty</th>
+                        <th>Route</th>
+                        <th>Receiver</th>
+                        <th>Tracking ID</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent_requests %}
+                        <tr>
+                            <td class="fw-semibold text-navy">#{{ r.id }}</td>
+                            <td>
+                                <div class="fw-medium">{{ r.item_name }}</div>
+                                <div class="small text-muted">Qty: {{ r.quantity }} &middot; {{ r.preferred_date }}</div>
+                            </td>
+                            <td>
+                                <div class="small">{{ r.pickup_location }}</div>
+                                <div class="small text-muted"><i class="bi bi-arrow-right me-1"></i>{{ r.destination }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-medium">{{ r.receiver_name }}</div>
+                                <div class="small text-muted">{{ r.receiver_mobile }}</div>
+                            </td>
+                            <td>
+                                {% if r.tracking_id %}
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <span class="tracking-pill">{{ r.tracking_id }}</span>
+                                        <button type="button" class="btn btn-light btn-sm border py-0 px-2" data-copy-tracking="{{ r.tracking_id }}" title="Copy Tracking ID">
+                                            <i class="bi bi-clipboard"></i> Copy
+                                        </button>
+                                    </div>
+                                {% else %}
+                                    <span class="small text-muted">Pending acceptance</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge-status {{ status_badge_class(r.status) }}">{{ r.status }}</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('shopkeeper_request_details', req_id=r.id) }}" class="btn btn-light btn-sm border">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-box"></i>
+            <h4 class="h6 fw-semibold text-dark">No Parcel Requests Yet</h4>
+            <p class="small mb-3">Submit your first parcel request to connect with a Transport Operator.</p>
+            <a href="{{ url_for('shopkeeper_create_request') }}" class="btn btn-navy btn-sm">Create New Request</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

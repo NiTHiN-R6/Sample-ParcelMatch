@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Shopkeeper Management - ParcelMatch Demo{% endblock %}
+{% block page_title %}Shopkeeper Management{% endblock %}
+{% block page_subtitle %}View registered shopkeepers and activate or deactivate accounts{% endblock %}
+
+{% block content %}
+<div class="saas-card mb-4">
+    <div class="p-3">
+        <form action="{{ url_for('admin_shopkeepers') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search shop name, owner, email, or city">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Account States</option>
+                    <option value="active" {% if account_status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if account_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-navy btn-sm px-3">Filter</button>
+                <a href="{{ url_for('admin_shopkeepers') }}" class="btn btn-light btn-sm border">Reset</a>
+                <button type="button" class="btn btn-outline-navy btn-sm" data-bs-toggle="modal" data-bs-target="#addShopkeeperModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h2 class="saas-card-title">Registered Shopkeepers ({{ shopkeepers|length }})</h2>
+    </div>
+
+    {% if shopkeepers %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>Shop Name</th>
+                        <th>Owner &amp; Contact</th>
+                        <th>City &amp; GST</th>
+                        <th>Requests</th>
+                        <th>Account Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in shopkeepers %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-navy">{{ s.shop_name }}</div>
+                                <div class="small text-muted">{{ s.business_type or 'General Retail' }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-medium">{{ s.full_name }}</div>
+                                <div class="small text-muted">{{ s.email }} &middot; {{ s.phone or '-' }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-medium">{{ s.city }}</div>
+                                <div class="small font-mono text-muted">{{ s.gst_number or 'N/A' }}</div>
+                            </td>
+                            <td class="fw-semibold">{{ s.request_count }}</td>
+                            <td>
+                                {% if s.is_active %}
+                                    <span class="badge-status badge-status-delivered">Active</span>
+                                {% else %}
+                                    <span class="badge-status badge-status-rejected">Deactivated</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form action="{{ url_for('admin_toggle_user_status', user_id=s.user_id) }}" method="POST" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if s.is_active %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Activate</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-shop"></i>
+            <h3 class="h6 fw-semibold text-dark">No Shopkeepers Found</h3>
+            <p class="small mb-0">Try clearing your search filters or add a new shopkeeper account.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Add Shopkeeper Modal -->
+<div class="modal fade" id="addShopkeeperModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="{{ url_for('admin_add_shopkeeper') }}" method="POST" class="needs-validation" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-navy">Add New Shopkeeper</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Owner Full Name *</label>
+                            <input type="text" name="full_name" class="form-control" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="text" name="phone" class="form-control" required minlength="10">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Initial Password *</label>
+                            <input type="password" name="password" class="form-control" required minlength="6">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Shop Name *</label>
+                            <input type="text" name="shop_name" class="form-control" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Business Type</label>
+                            <input type="text" name="business_type" class="form-control">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Shop Address *</label>
+                            <input type="text" name="address" class="form-control" required minlength="4">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City *</label>
+                            <input type="text" name="city" class="form-control" required minlength="2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">GST Number</label>
+                            <input type="text" name="gst_number" class="form-control font-mono">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy">Create Shopkeeper</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

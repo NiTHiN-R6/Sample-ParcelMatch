@@ -1,0 +1,165 @@
+{% extends "public_base.html" %}
+{% block title %}ParcelMatch Demo - Parcel Delivery & Logistics Coordination{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+    <div class="container py-lg-3">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-light text-navy border px-3 py-2 mb-3 fw-semibold">
+                    <i class="bi bi-layers me-1"></i> BCA Final-Year Project Sample UI Demo
+                </span>
+                <h1 class="display-6 fw-bold text-navy mb-3">
+                    Parcel Tracking &amp; Multi-Actor Logistics Coordination
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size: 1.05rem;">
+                    Explore the four independent user interfaces of ParcelMatch: Shopkeeper request submission,
+                    Transport Operator dispatch &amp; fleet management, public Receiver parcel tracking, and Administrator oversight.
+                </p>
+
+                <div class="saas-card p-3 p-sm-4">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h2 class="h6 fw-semibold text-navy mb-0">
+                            <i class="bi bi-box-seam me-1"></i> Quick Parcel Tracking (No Login Required)
+                        </h2>
+                        <span class="small text-muted">Format: <code class="text-navy">PM202600001</code></span>
+                    </div>
+                    <form action="{{ url_for('receiver_track') }}" method="POST" class="needs-validation" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white text-muted border-end-0">
+                                <i class="bi bi-upc-scan"></i>
+                            </span>
+                            <input
+                                type="text"
+                                name="tracking_id"
+                                class="form-control border-start-0 font-mono"
+                                placeholder="Enter Tracking ID (e.g. PM202600001)"
+                                required
+                                minlength="5"
+                                maxlength="30"
+                            >
+                            <button type="submit" class="btn btn-navy px-4">
+                                Track Parcel
+                            </button>
+                        </div>
+                        <div class="form-text mt-2">
+                            Tracking IDs are generated automatically when a Transport Operator accepts a parcel request.
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="saas-card p-4 bg-white">
+                    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                        <div>
+                            <div class="small text-muted fw-medium">Sample Demo Workflow</div>
+                            <div class="fw-bold text-navy">End-to-End Parcel Lifecycle</div>
+                        </div>
+                        <span class="badge-status badge-status-accepted">SQLite3 Connected</span>
+                    </div>
+                    <ol class="list-unstyled mb-0 d-grid gap-3">
+                        <li class="d-flex gap-3">
+                            <span class="stat-icon stat-icon-navy" style="width:36px;height:36px;font-size:1rem;">1</span>
+                            <div>
+                                <div class="fw-semibold small">Shopkeeper Creates Request</div>
+                                <div class="text-muted small">Submits item details, pickup, destination, and receiver info.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <span class="stat-icon stat-icon-blue" style="width:36px;height:36px;font-size:1rem;">2</span>
+                            <div>
+                                <div class="fw-semibold small">Transport Operator Accepts &amp; Assigns Vehicle</div>
+                                <div class="text-muted small">Generates a unique Tracking ID and updates dispatch statuses.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <span class="stat-icon stat-icon-emerald" style="width:36px;height:36px;font-size:1rem;">3</span>
+                            <div>
+                                <div class="fw-semibold small">Receiver Tracks &amp; Confirms Delivery</div>
+                                <div class="text-muted small">Checks recorded timeline via Tracking ID and confirms receipt.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <span class="stat-icon stat-icon-indigo" style="width:36px;height:36px;font-size:1rem;">4</span>
+                            <div>
+                                <div class="fw-semibold small">Administrator Monitors Platform</div>
+                                <div class="text-muted small">Manages accounts, views fleets, monitors requests and reports.</div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <h2 class="h4 fw-bold text-navy mb-1">Actor Portals</h2>
+                <p class="text-muted mb-0">Select an actor interface below to inspect its dedicated dashboard and workflows.</p>
+            </div>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-person-plus me-1"></i> Register New Account
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="portal-card d-flex flex-column">
+                    <div class="stat-icon stat-icon-navy mb-3"><i class="bi bi-shop"></i></div>
+                    <h3 class="h6 fw-bold text-navy">1. Shopkeeper</h3>
+                    <p class="small text-muted flex-grow-1">
+                        Create parcel requests, edit or cancel pending shipments, copy generated tracking IDs, and review delivery history.
+                    </p>
+                    <a href="{{ url_for('login', role='shopkeeper') }}" class="btn btn-navy btn-sm w-100">
+                        Shopkeeper Login <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="portal-card d-flex flex-column">
+                    <div class="stat-icon stat-icon-blue mb-3"><i class="bi bi-truck"></i></div>
+                    <h3 class="h6 fw-bold text-navy">2. Transport Operator</h3>
+                    <p class="small text-muted flex-grow-1">
+                        Register and manage vehicles, accept or reject incoming requests, generate tracking IDs, and update dispatch status.
+                    </p>
+                    <a href="{{ url_for('login', role='operator') }}" class="btn btn-navy btn-sm w-100">
+                        Operator Login <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="portal-card d-flex flex-column">
+                    <div class="stat-icon stat-icon-emerald mb-3"><i class="bi bi-upc-scan"></i></div>
+                    <h3 class="h6 fw-bold text-navy">3. Receiver</h3>
+                    <p class="small text-muted flex-grow-1">
+                        Public parcel tracking portal with zero login required. View recorded delivery timeline and confirm successful delivery.
+                    </p>
+                    <a href="{{ url_for('receiver_track') }}" class="btn btn-outline-navy btn-sm w-100">
+                        Open Tracking Page <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="portal-card d-flex flex-column">
+                    <div class="stat-icon stat-icon-indigo mb-3"><i class="bi bi-shield-check"></i></div>
+                    <h3 class="h6 fw-bold text-navy">4. Administrator</h3>
+                    <p class="small text-muted flex-grow-1">
+                        Oversee shopkeepers and operators, activate/deactivate accounts, monitor vehicles, requests, and view system reports.
+                    </p>
+                    <a href="{{ url_for('login', role='admin') }}" class="btn btn-navy btn-sm w-100">
+                        Admin Login <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

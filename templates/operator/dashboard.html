@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Operator Dashboard - ParcelMatch Demo{% endblock %}
+{% block page_title %}Transport Operator Dashboard{% endblock %}
+{% block page_subtitle %}{{ operator.company_name }} &middot; {{ operator.service_area }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h5 fw-bold text-navy mb-0">Operations Summary</h2>
+        <p class="small text-muted mb-0">Manage your fleet, respond to incoming parcel requests, and update dispatch status.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('operator_add_vehicle') }}" class="btn btn-outline-navy btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Add Vehicle
+        </a>
+        <a href="{{ url_for('operator_incoming_requests') }}" class="btn btn-navy btn-sm">
+            <i class="bi bi-inbox me-1"></i> Incoming Requests
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Vehicles</div>
+                <div class="stat-value">{{ stats.total_vehicles }}</div>
+                <div class="stat-meta">Registered in your fleet</div>
+            </div>
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-truck"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Requests Received</div>
+                <div class="stat-value">{{ stats.total_requests_received }}</div>
+                <div class="stat-meta">Incoming queue &amp; assigned</div>
+            </div>
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-inboxes"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Pending Requests</div>
+                <div class="stat-value">{{ stats.pending_requests }}</div>
+                <div class="stat-meta">Awaiting acceptance/rejection</div>
+            </div>
+            <div class="stat-icon stat-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Completed Requests</div>
+                <div class="stat-value">{{ stats.completed_requests }}</div>
+                <div class="stat-meta">Delivered by your company</div>
+            </div>
+            <div class="stat-icon stat-icon-emerald"><i class="bi bi-check2-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h3 class="saas-card-title">Recent Activity</h3>
+        <a href="{{ url_for('operator_accepted_requests') }}" class="btn btn-outline-navy btn-sm">Manage Active Shipments</a>
+    </div>
+
+    {% if recent_activity %}
+        <div class="table-responsive">
+            <table class="table table-saas align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Shopkeeper</th>
+                        <th>Item &amp; Qty</th>
+                        <th>Route</th>
+                        <th>Tracking ID</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent_activity %}
+                        <tr>
+                            <td class="fw-semibold text-navy">#{{ r.id }}</td>
+                            <td>
+                                <div class="fw-medium">{{ r.shop_name }}</div>
+                                <div class="small text-muted">{{ r.preferred_date }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-medium">{{ r.item_name }}</div>
+                                <div class="small text-muted">Qty: {{ r.quantity }}</div>
+                            </td>
+                            <td class="small">{{ r.pickup_location }} &rarr; {{ r.destination }}</td>
+                            <td>
+                                {% if r.tracking_id %}
+                                    <span class="tracking-pill">{{ r.tracking_id }}</span>
+                                {% else %}
+                                    <span class="small text-muted">Not assigned</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-status {{ status_badge_class(r.status) }}">{{ r.status }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('operator_request_details', req_id=r.id) }}" class="btn btn-light btn-sm border">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-clipboard-data"></i>
+            <h4 class="h6 fw-semibold text-dark">No Recent Activity</h4>
+            <p class="small mb-0">Incoming shopkeeper requests and your accepted deliveries will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
